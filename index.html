@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estrategia de Contenido — Draft</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #A1BA9B;
+    --green-light: #C9D9C4;
+    --green-xlight: #EEF3EC;
+    --green-dark: #7C9576;
+    --green-xdark: #55684F;
+    --charcoal: #2C2E2B;
+    --charcoal-mid: #4A4D48;
+    --muted: #7A7D78;
+    --muted-light: #B0B3AE;
+    --beige: #F6F2E9;
+    --beige-mid: #EAE2D1;
+    --white: #FFFFFF;
+    --accent-warm: #C4A882;
+    --accent-warm-light: #EDE3D6;
+    --accent-rust: #B8724A;
+    --accent-rust-light: #F0E0D4;
+    --accent-blue: #7A9BB5;
+    --accent-blue-light: #DDE8F0;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-pill: 100px;
+    --shadow-soft: 0 2px 16px rgba(44,46,43,0.07);
+    --shadow-card: 0 1px 4px rgba(44,46,43,0.08);
+    --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background: var(--beige);
+    color: var(--charcoal);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.011em;
+  }
+
+  /* ── NAV ─────────────────────────────────────── */
+  .top-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(246,242,233,0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(161,186,155,0.28);
+    padding: 0 clamp(16px, 4vw, 48px);
+  }
+
+  .top-bar-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    gap: 16px;
+  }
+
+  .brand { display: flex; flex-direction: column; gap: 1px; }
+  .brand-name { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--green-dark); }
+  .brand-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+  /* ── TOGGLE SWITCH ──────────────────────────── */
+  .zone-toggle {
+    display: flex; align-items: center;
+    background: var(--beige-mid);
+    border: 1px solid rgba(161,186,155,0.45);
+    border-radius: var(--radius-pill);
+    padding: 4px; position: relative; gap: 0;
+  }
+  .toggle-track {
+    position: absolute; top: 4px; left: 4px;
+    height: calc(100% - 8px);
+    border-radius: var(--radius-pill);
+    background: var(--green-dark);
+    transition: var(--transition);
+    box-shadow: 0 1px 6px rgba(124,149,118,0.35);
+  }
+  .toggle-btn {
+    position: relative; z-index: 2; border: none; background: transparent;
+    cursor: pointer; font-size: 13px; font-weight: 600; letter-spacing: 0.01em;
+    color: var(--muted); border-radius: var(--radius-pill); padding: 7px 18px;
+    transition: color var(--transition); white-space: nowrap; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toggle-btn.active { color: var(--white); }
+
+  /* ── HERO ────────────────────────────────────── */
+  .hero { max-width: 1080px; margin: 0 auto; padding: 56px clamp(16px, 4vw, 48px) 40px; }
+  .hero-label {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--green-dark); background: var(--green-xlight);
+    border: 1px solid var(--green-light); border-radius: var(--radius-pill);
+    padding: 5px 14px; margin-bottom: 20px;
+  }
+  .hero-label span { width: 6px; height: 6px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .hero h1 {
+    font-size: clamp(30px, 5vw, 52px); font-weight: 800; line-height: 1.08;
+    letter-spacing: -0.03em; color: var(--charcoal); margin-bottom: 14px;
+  }
+  .hero h1 em { font-style: normal; color: var(--green-dark); }
+  .hero-desc { font-size: 16px; color: var(--muted); max-width: 560px; line-height: 1.65; font-weight: 400; }
+
+  /* ── SECTIONS ────────────────────────────────── */
+  .section {
+    display: none; max-width: 1080px; margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 48px) 80px;
+    animation: fadeUp 0.38s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .section.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--green-dark); margin-bottom: 24px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, var(--green-light), transparent); }
+
+  .block-title { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--charcoal); margin-bottom: 4px; }
+  .block-desc { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+
+  .card { background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-card); }
+  .card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-dark); margin-bottom: 10px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+  /* ── AVATAR BLOCK ────────────────────────────── */
+  .avatar-card {
+    background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-lg);
+    padding: 28px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 20px;
+  }
+  .avatar-header { display: flex; align-items: center; gap: 16px; }
+  .avatar-circle {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--green-xlight);
+    border: 2px solid var(--green-light); display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: var(--green-dark); flex-shrink: 0;
+  }
+  .avatar-name { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--charcoal); }
+  .avatar-role { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .avatar-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+  .meta-chip { background: var(--beige); border: 1px solid var(--beige-mid); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .meta-chip-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-light); margin-bottom: 3px; }
+  .meta-chip-val { font-size: 14px; font-weight: 600; color: var(--charcoal); }
+
+  /* ── TAG / PILL ──────────────────────────────── */
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; border-radius: var(--radius-pill); padding: 4px 11px; letter-spacing: 0.01em; }
+  .tag-green { background: var(--green-xlight); color: var(--green-xdark); border: 1px solid var(--green-light); }
+  .tag-warm { background: var(--accent-warm-light); color: #7A5A38; border: 1px solid #D4BB9A; }
+  .tag-rust { background: var(--accent-rust-light); color: #7A3C22; border: 1px solid #D4A080; }
+  .tag-blue { background: var(--accent-blue-light); color: #3A5F78; border: 1px solid #A8C4D8; }
+  .tag-dark { background: var(--charcoal); color: var(--beige); border: 1px solid var(--charcoal); }
+
+  /* ── ACCORDION ───────────────────────────────── */
+  .accordion { border: 1px solid rgba(44,46,43,0.08); border-radius: var(--radius-md); overflow: hidden; }
+  .accordion + .accordion { margin-top: 8px; }
+  .accordion-header {
+    display: flex; align-items: center; justify-content: space-between; padding: 16px 20px;
+    cursor: pointer; background: var(--white); transition: background var(--transition);
+    gap: 12px; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .accordion-header:hover { background: var(--green-xlight); }
+  .accordion-title { font-size: 14px; font-weight: 600; color: var(--charcoal); flex: 1; }
+  .accordion-badge { font-size: 11px; font-weight: 600; background: var(--green-xlight); color: var(--green-xdark); border-radius: var(--radius-pill); padding: 3px 10px; }
+  .accordion-icon {
+    width: 20px; height: 20px; border-radius: 50%; background: var(--beige-mid);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    transition: transform var(--transition), background var(--transition);
+  }
+  .accordion-icon svg { width: 12px; height: 12px; stroke: var(--muted); fill: none; stroke-width: 2.5; }
+  .accordion-body { max-height: 0; overflow: hidden; transition: max-height 0.38s cubic-bezier(0.4, 0, 0.2, 1); background: var(--beige); border-top: 1px solid rgba(44,46,43,0.07); }
+  .accordion-body-inner { padding: 20px; }
+  .accordion.open .accordion-header { background: var(--green-xlight); }
+  .accordion.open .accordion-icon { transform: rotate(180deg); background: var(--green-light); }
+  .accordion.open .accordion-body { max-height: 1200px; }
+
+  /* ── FUNNEL / DISTRIBUTION BAR ──────────────── */
+  .funnel-bar { display: flex; border-radius: var(--radius-sm); overflow: hidden; height: 10px; margin: 12px 0 6px; }
+  .funnel-seg { height: 100%; transition: flex var(--transition); }
+  .seg-0 { background: var(--green); flex: 5; }
+  .seg-1 { background: var(--accent-warm); flex: 3; }
+  .seg-2 { background: var(--accent-rust); flex: 2; }
+  .funnel-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-weight: 500; }
+  .funnel-labels span { display: flex; align-items: center; gap: 5px; }
+  .funnel-labels span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .funnel-labels .l0::before { background: var(--green); }
+  .funnel-labels .l1::before { background: var(--accent-warm); }
+  .funnel-labels .l2::before { background: var(--accent-rust); }
+
+  /* ── AWARENESS CARDS ─────────────────────────── */
+  .awareness-grid { display: flex; flex-direction: column; gap: 12px; }
+  .awareness-card {
+    background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-md);
+    padding: 20px 22px; box-shadow: var(--shadow-card); cursor: pointer;
+    transition: box-shadow var(--transition), border-color var(--transition);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .awareness-card:hover { border-color: var(--green-light); box-shadow: 0 2px 12px rgba(161,186,155,0.25); }
+  .awareness-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 0; transition: margin var(--transition); }
+  .awareness-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .awareness-num.n1 { background: var(--green-xlight); color: var(--green-xdark); }
+  .awareness-num.n2 { background: var(--accent-warm-light); color: #7A5A38; }
+  .awareness-num.n3 { background: var(--accent-blue-light); color: #3A5F78; }
+  .awareness-num.n4 { background: var(--accent-rust-light); color: #7A3C22; }
+  .awareness-title { font-size: 14px; font-weight: 600; color: var(--charcoal); flex: 1; }
+  .awareness-state { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .awareness-expand { max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s ease; padding-top: 0; }
+  .awareness-card.open .awareness-expand { max-height: 700px; padding-top: 14px; }
+  .awareness-card.open .awareness-card-header { margin-bottom: 0; }
+  .angle-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .angle-item { font-size: 13px; color: var(--charcoal-mid); line-height: 1.55; padding-left: 14px; position: relative; }
+  .angle-item::before { content: '→'; position: absolute; left: 0; color: var(--green-dark); font-size: 12px; top: 1px; }
+  .pending-note { font-size: 12px; color: var(--muted-light); font-style: italic; margin-top: 10px; }
+
+  /* ── TRANSFORM FLOW ──────────────────────────── */
+  .transform-flow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .transform-box { flex: 1; min-width: 220px; background: var(--white); border: 1px solid rgba(44,46,43,0.08); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-card); }
+  .transform-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .transform-arrow { font-size: 22px; color: var(--green-dark); flex-shrink: 0; }
+
+  /* ── OPPORTUNITY CARD ─────────────────────────── */
+  .opportunity-card {
+    background: var(--green-xlight); border: 1px solid var(--green-light); border-radius: var(--radius-lg);
+    padding: 20px 22px; font-size: 14px; color: var(--charcoal-mid); line-height: 1.65;
+  }
+  .opportunity-card p + p { margin-top: 10px; }
+
+  /* ── MARKET ROWS ─────────────────────────────── */
+  .market-row { display: flex; flex-direction: column; gap: 10px; }
+  .market-item { display: flex; align-items: flex-start; gap: 12px; background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-md); padding: 14px 16px; box-shadow: var(--shadow-card); }
+  .market-icon { font-size: 20px; flex-shrink: 0; }
+  .market-text-title { font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 2px; }
+  .market-text-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .comp-icon { background: var(--accent-rust-light); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+
+  /* ── PILLAR CARDS ─────────────────────────────── */
+  .pillar-card { background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-card); }
+  .pillar-name { font-size: 15px; font-weight: 700; color: var(--charcoal); display: flex; align-items: center; gap: 8px; }
+  .pillar-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .pillar-formats { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* ── DO / DONT ────────────────────────────────── */
+  .do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .do-box { background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-card); }
+  .do-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+  .do-label.do { color: var(--green-xdark); }
+  .do-label.dont { color: #7A3C22; }
+  .do-item { font-size: 13px; color: var(--charcoal-mid); line-height: 1.6; padding-left: 16px; position: relative; margin-bottom: 6px; }
+  .do-item.yes::before { content: '✓'; position: absolute; left: 0; color: var(--green-dark); font-weight: 700; }
+  .do-item.no::before { content: '✕'; position: absolute; left: 0; color: #B8724A; font-weight: 700; }
+
+  /* ── REF CARDS ────────────────────────────────── */
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .ref-card { background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-card); }
+  .ref-handle { font-size: 13px; font-weight: 700; color: var(--green-dark); margin-bottom: 6px; }
+  .ref-desc { font-size: 12px; color: var(--charcoal-mid); line-height: 1.5; margin-bottom: 8px; }
+  .ref-borrow { font-size: 12px; color: var(--muted); line-height: 1.5; font-style: italic; }
+
+  .moodboard-group-label { font-size: 13px; font-weight: 700; color: var(--charcoal); margin: 12px 0 10px; }
+  .moodboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .moodboard-placeholder {
+    background: var(--beige); border: 1px dashed var(--green-light); border-radius: var(--radius-md);
+    aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center;
+    color: var(--muted-light); font-size: 12px; font-style: italic; text-align: center; padding: 10px;
+  }
+
+  .spacer-sm { height: 12px; }
+  .spacer-md { height: 28px; }
+
+  /* ── METRICS / LOG TABLE ──────────────────────── */
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .metric-card { background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-md); padding: 18px; text-align: center; box-shadow: var(--shadow-card); }
+  .metric-value { font-size: 32px; font-weight: 800; letter-spacing: -0.04em; color: var(--charcoal); margin-bottom: 4px; }
+  .metric-value.placeholder { color: var(--muted-light); font-size: 24px; }
+  .metric-label { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+  .log-table { width: 100%; border-collapse: collapse; }
+  .log-table th { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--beige-mid); background: var(--beige); }
+  .log-table td { font-size: 13px; padding: 12px 14px; border-bottom: 1px solid var(--beige-mid); color: var(--charcoal-mid); vertical-align: top; }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table tr:hover td { background: var(--green-xlight); }
+
+  .material-list { display: flex; flex-direction: column; gap: 10px; }
+  .material-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--white); border: 1px solid rgba(44,46,43,0.07); border-radius: var(--radius-sm); }
+  .material-icon { font-size: 18px; flex-shrink: 0; }
+  .material-text { font-size: 13px; color: var(--charcoal-mid); line-height: 1.5; }
+
+  /* ── FOOTER ──────────────────────────────────── */
+  .page-footer { border-top: 1px solid rgba(161,186,155,0.32); padding: 24px clamp(16px, 4vw, 48px); text-align: center; }
+  .page-footer p { font-size: 12px; color: var(--muted-light); }
+  .page-footer strong { color: var(--muted); }
+
+  /* ── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 640px) {
+    .top-bar-inner { height: 56px; }
+    .toggle-btn { padding: 6px 13px; font-size: 12px; }
+    .brand-sub { display: none; }
+    .hero { padding-top: 36px; padding-bottom: 28px; }
+    .hero h1 { font-size: 28px; }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .do-dont { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<header class="top-bar">
+  <div class="top-bar-inner">
+    <div class="brand">
+      <span class="brand-name">Draft</span>
+      <span class="brand-sub">Estrategia de Contenido Propio</span>
+    </div>
+    <div class="zone-toggle" id="zoneToggle">
+      <div class="toggle-track" id="toggleTrack"></div>
+      <button class="toggle-btn active" data-zone="estrategia">Estrategia</button>
+      <button class="toggle-btn" data-zone="visuales">Visuales</button>
+      <button class="toggle-btn" data-zone="insights">Insights</button>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-label"><span></span> Desarrollo Estrategia de Contenido Propio</div>
+  <h1>Estrategia de<br>contenido para <em>Draft</em></h1>
+  <p class="hero-desc">Un sistema de contenido para captar formadores y mentores con programa propio, mostrando cómo pensamos la estrategia mientras construimos nuestros primeros casos de éxito reales con este perfil.</p>
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECCIÓN A: ESTRATEGIA -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="section active" id="section-estrategia">
+
+  <!-- 01 · EL AVATAR -->
+  <div class="section-title">01 · El Avatar</div>
+
+  <div class="avatar-card" style="margin-bottom: 16px;">
+    <div class="avatar-header">
+      <div class="avatar-circle">EL</div>
+      <div>
+        <div class="avatar-name">Elena</div>
+        <div class="avatar-role">Formadora/mentora con programa propio · 34–42 años · España (remoto)</div>
+      </div>
+    </div>
+    <div class="avatar-meta">
+      <div class="meta-chip"><div class="meta-chip-label">Edad</div><div class="meta-chip-val">34–42 años</div></div>
+      <div class="meta-chip"><div class="meta-chip-label">Ingresos</div><div class="meta-chip-val">Recurrentes, 3+ años</div></div>
+      <div class="meta-chip"><div class="meta-chip-label">Situación</div><div class="meta-chip-val">Autónoma / formadora</div></div>
+      <div class="meta-chip"><div class="meta-chip-label">Ubicación</div><div class="meta-chip-val">España (remoto)</div></div>
+    </div>
+  </div>
+
+  <!-- Un día en su vida -->
+  <div class="accordion open" data-action="accordion">
+    <div class="accordion-header">
+      <span class="accordion-title">Un día en su vida</span>
+      <div class="accordion-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></div>
+    </div>
+    <div class="accordion-body"><div class="accordion-body-inner">
+      <div class="angle-list">
+        <div class="angle-item"><strong>Mañana</strong> — Da sesiones y atiende a sus alumnos actuales. El contenido queda para "cuando pueda".</div>
+        <div class="angle-item"><strong>Mediodía</strong> — Rato suelto donde se acuerda de que no ha publicado nada esta semana, con una punzada de culpa.</div>
+        <div class="angle-item"><strong>Tarde</strong> — Vuelve a la operativa real de su negocio: seguimiento de alumnos, ventas. El contenido de redes siempre pierde la prioridad frente a lo que genera ingresos hoy.</div>
+        <div class="angle-item"><strong>Noche (21–23h)</strong> — <strong>Momento de impacto</strong> en redes: scroll antes de dormir, viendo a otros formadores con más presencia, comparándose sin saber bien por qué.</div>
+        <div class="angle-item"><strong>Lo que le roba energía</strong> — Tener que pensar ella sola el qué, el cómo y el cuándo de cada pieza de contenido, además de dar la cara.</div>
+        <div class="angle-item"><strong>Lo que le roba tiempo</strong> — La operativa de su negocio siempre gana prioridad frente al contenido, que queda relegado a "si me da tiempo".</div>
+      </div>
+    </div></div>
+  </div>
+
+  <div style="height: 8px;"></div>
+
+  <!-- Problemas y vocabulario -->
+  <div class="grid-2" style="margin-bottom: 16px;">
+    <div class="card">
+      <div class="card-label">Problema percibido</div>
+      <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.6;">"No tengo tiempo ni se me ocurren ideas para grabar contenido de forma constante, mis redes están un poco abandonadas."</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Problema real</div>
+      <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.6;">Su negocio depende cada vez más de las redes para captar alumnos, pero sin sistema su presencia online no refleja su expertise real — y eso le cuesta ventas que ni sabe que está perdiendo.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom: 6px;">
+    <div class="card-label">Vocabulario exacto</div>
+    <p style="font-size: 15px; color: var(--charcoal); line-height: 1.6; font-style: italic;">"Sé que tengo que estar en redes, todo el mundo me lo dice, pero subo cuando me acuerdo y ni siquiera sé si eso me está sirviendo de algo."</p>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- Barreras, miedos, deseos -->
+  <div class="section-title">Psicología del Avatar</div>
+
+  <div class="grid-3" style="margin-bottom: 8px;">
+    <div class="accordion" data-action="accordion">
+      <div class="accordion-header">
+        <span class="accordion-title">Barreras reales</span>
+        <span class="accordion-badge">5</span>
+        <div class="accordion-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></div>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <div class="angle-list">
+          <div class="angle-item"><strong>Dinero</strong> — Puede permitírselo, pero necesita ver el retorno claro antes de comprometerse.</div>
+          <div class="angle-item"><strong>Tiempo</strong> — Ya está a tope con su programa; delegar tiene que sumarle tiempo, no quitárselo.</div>
+          <div class="angle-item"><strong>Miedo</strong> — A perder el control de su imagen personal delegando en alguien que no conoce su nicho.</div>
+          <div class="angle-item"><strong>Desconocimiento</strong> — No sabe si una agencia pequeña entiende su expertise concreto.</div>
+          <div class="angle-item"><strong>Decisión externa</strong> — Espera recomendaciones de otros formadores antes de lanzarse.</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="accordion" data-action="accordion">
+      <div class="accordion-header">
+        <span class="accordion-title">Miedos y vergüenzas</span>
+        <span class="accordion-badge">4</span>
+        <div class="accordion-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></div>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <div class="angle-list">
+          <div class="angle-item">Miedo a que el contenido delegado no suene a ella, que pierda autenticidad.</div>
+          <div class="angle-item">Vergüenza de reconocer que, siendo experta, lleva años sin estrategia de contenido.</div>
+          <div class="angle-item">Miedo a gastar 1.500–2.200€/mes y no ver alumnos nuevos como resultado.</div>
+          <div class="angle-item">Cree que quizás ya debería "saber hacer esto sola".</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="accordion" data-action="accordion">
+      <div class="accordion-header">
+        <span class="accordion-title">Deseos velados</span>
+        <span class="accordion-badge">4</span>
+        <div class="accordion-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></div>
+      </div>
+      <div class="accordion-body"><div class="accordion-body-inner">
+        <div class="angle-list">
+          <div class="angle-item">Ser vista como referente de su campo sin vivir pegada al móvil.</div>
+          <div class="angle-item">Llenar sus próximas cohortes sin depender de publicidad de pago.</div>
+          <div class="angle-item">Dedicar su tiempo a formar, no a pelearse con el algoritmo.</div>
+          <div class="angle-item">Sentir que su presencia online por fin está a la altura de lo buena que es en lo suyo.</div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="spacer-sm"></div>
+
+  <!-- Excusas -->
+  <div class="card" style="margin-bottom: 8px;">
+    <div class="card-label">Excusas más frecuentes</div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+      <span class="tag tag-warm">"Cuando tenga menos lío con los alumnos, lo organizo"</span>
+      <span class="tag tag-warm">"Primero necesito tener claro mi mensaje"</span>
+      <span class="tag tag-warm">"Voy probando yo sola a ver si mejora"</span>
+      <span class="tag tag-warm">"Ya lo intenté con alguien y no salió bien"</span>
+      <span class="tag tag-warm">"Mejor espero a tener más casos antes de mostrarme más"</span>
+    </div>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 02 · NIVELES DE CONSCIENCIA -->
+  <div class="section-title">02 · Niveles de Consciencia</div>
+
+  <div class="card" style="margin-bottom: 16px;">
+    <div class="funnel-bar">
+      <div class="funnel-seg seg-0"></div>
+      <div class="funnel-seg seg-1"></div>
+      <div class="funnel-seg seg-2"></div>
+    </div>
+    <div class="funnel-labels">
+      <span class="l0">50% Despertar (lead frío)</span>
+      <span class="l1">30% Educar</span>
+      <span class="l2">20% Convertir</span>
+    </div>
+  </div>
+
+  <div class="awareness-grid">
+    <!-- Nivel 1 -->
+    <div class="awareness-card" data-action="awareness">
+      <div class="awareness-card-header">
+        <div class="awareness-num n1">1</div>
+        <div>
+          <div class="awareness-title">No sabe que tiene el problema</div>
+          <div class="awareness-state">Contenido que despierta. Nombra el dolor, hace que se reconozca.</div>
+        </div>
+        <span class="tag tag-green">50%</span>
+      </div>
+      <div class="awareness-expand">
+        <div class="card-label" style="margin-bottom: 8px;">Estado mental</div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5;">No se plantea que su falta de estrategia sea el problema; cree que es solo cuestión de tiempo y disciplina personal.</p>
+        <div class="card-label" style="margin-bottom: 8px;">Ángulos de contenido</div>
+        <div class="angle-list">
+          <div class="angle-item"><strong>Sketches reconocibles</strong> — La formadora que publica "cuando se acuerda" vs la que tiene sistema.</div>
+          <div class="angle-item"><strong>Datos que incomodan</strong> — Cuánto contenido se pierde sin ningún gancho ni CTA claro.</div>
+          <div class="angle-item"><strong>Preguntas que no se hace</strong> — "¿Cuándo fue la última vez que un vídeo tuyo trajo un alumno nuevo, de verdad?".</div>
+          <div class="angle-item"><strong>Reencuadrar lo normal</strong> — Publicar sin estrategia no es un fallo de disciplina, es la falta de un sistema.</div>
+          <div class="angle-item"><strong>Antes / después</strong> — Mostrar cómo cambia una pieza al aplicarle pensamiento estratégico.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nivel 2 -->
+    <div class="awareness-card" data-action="awareness">
+      <div class="awareness-card-header">
+        <div class="awareness-num n2">2</div>
+        <div>
+          <div class="awareness-title">Sabe que tiene el problema, pero sin solución</div>
+          <div class="awareness-state">Contenido que educa. Valida su experiencia, amplía el problema.</div>
+        </div>
+        <span class="tag tag-warm">Educar</span>
+      </div>
+      <div class="awareness-expand">
+        <div class="card-label" style="margin-bottom: 8px;">Estado mental</div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5;">Sabe que su contenido no funciona, ha pensado en "hacer algo" pero le suena a mucho lío o a perder el control de su imagen.</p>
+        <div class="card-label" style="margin-bottom: 8px;">Sus objeciones internas</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+          <span class="tag tag-rust">"Si delego, pierdo mi voz auténtica"</span>
+          <span class="tag tag-rust">"Una agencia no va a entender mi nicho"</span>
+          <span class="tag tag-rust">"Esto es para creadores, no para mí"</span>
+          <span class="tag tag-rust">"¿Y si no me siento cómoda grabándome?"</span>
+        </div>
+        <div class="card-label" style="margin-bottom: 8px;">Ángulos de contenido</div>
+        <div class="angle-list">
+          <div class="angle-item"><strong>Desmentir mitos</strong> — No hace falta ser viral ni tener equipo de producción para vender con contenido.</div>
+          <div class="angle-item"><strong>Preguntas frecuentes</strong> — Cómo funciona la grabación remota, cuánto tiempo real se necesita al mes.</div>
+          <div class="angle-item"><strong>Tips atemporales</strong> — Estrategia de contenido para expertos, aportando valor real sin vender todavía.</div>
+          <div class="angle-item"><strong>Cómo estructurar un guion técnico</strong> — Para grabarse sola sin depender de un equipo de rodaje.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nivel 3 -->
+    <div class="awareness-card" data-action="awareness">
+      <div class="awareness-card-header">
+        <div class="awareness-num n3">3</div>
+        <div>
+          <div class="awareness-title">Sabe que existen soluciones</div>
+          <div class="awareness-state">Contenido que posiciona. Por qué esta solución es distinta.</div>
+        </div>
+        <span class="tag tag-blue">Comparar</span>
+      </div>
+      <div class="awareness-expand">
+        <div class="card-label" style="margin-bottom: 8px;">Estado mental</div>
+        <p style="font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.5;">Ya conoce agencias de contenido o freelancers, puede que incluso haya probado algo que no funcionó como esperaba.</p>
+        <div class="card-label" style="margin-bottom: 8px;">Ángulos de contenido</div>
+        <div class="angle-list">
+          <div class="angle-item"><strong>La estrategia importa más que la producción</strong> — Argumento central que separa a Draft de una agencia de gestión al uso.</div>
+          <div class="angle-item"><strong>"Gestionamos tus redes" vs "te damos la estrategia y tú apareces"</strong> — Ataca directamente el miedo a perder el control de su imagen.</div>
+          <div class="angle-item"><strong>Transparencia del proceso</strong> — Cómo es la llamada de venta, qué criterio real tenéis para aceptar a alguien.</div>
+          <div class="angle-item"><strong>Detrás de cámara</strong> — Cómo pensáis una estrategia con un cliente actual.</div>
+        </div>
+        <p class="pending-note">⚠ Sin caso propio de este perfil todavía — apoyarse en mostrar el proceso, no en resultados que aún no existen.</p>
+      </div>
+    </div>
+
+    <!-- Nivel 4 -->
+    <div class="awareness-card" data-action="awareness">
+      <div class="awareness-card-header">
+        <div class="awareness-num n4">4</div>
+        <div>
+          <div class="awareness-title">Conoce la solución · Lista para comprar</div>
+          <div class="awareness-state">Contenido que convierte. Prueba social, casos reales, CTA directo.</div>
+        </div>
+        <span class="tag tag-rust">20%</span>
+      </div>
+      <div class="awareness-expand">
+        <div class="card-label" style="margin-bottom: 8px;">Qué le frena en el último momento</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+          <span class="tag tag-warm">"¿De verdad van a entender mi nicho?"</span>
+          <span class="tag tag-warm">"¿Esto me trae alumnos, o solo seguidores?"</span>
+          <span class="tag tag-warm">"¿Y si no me siento cómoda grabándome tanto?"</span>
+        </div>
+        <div class="card-label" style="margin-bottom: 8px;">Ángulos de contenido</div>
+        <div class="angle-list">
+          <div class="angle-item"><strong>Testimonios reales</strong> — Pendiente, es la pieza que más urge conseguir.</div>
+          <div class="angle-item"><strong>CTA directa al Tally</strong> — Con mención a que las plazas son limitadas porque sois dos personas (escasez real, no fingida).</div>
+          <div class="angle-item"><strong>Vídeo aspiracional de Clau y David</strong> — Hablando a cámara, contando por qué existe Draft y a quién ayuda.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 03 · TRANSFORMACIÓN, DIFERENCIAL Y POSICIONAMIENTO -->
+  <div class="section-title">03 · Transformación, Diferencial y Posicionamiento</div>
+
+  <div class="transform-flow" style="margin-bottom: 16px;">
+    <div class="transform-box">
+      <div class="transform-label">Estado de partida</div>
+      <p style="font-size: 13px; color: var(--charcoal-mid); line-height: 1.6;">Elena, formadora con negocio asentado y facturación recurrente, pero contenido inconsistente y sin sistema. Sabe que se deja ventas sobre la mesa, sin saber por dónde empezar a arreglarlo.</p>
+    </div>
+    <div class="transform-arrow">→</div>
+    <div class="transform-box" style="border-color: var(--green-light); background: var(--green-xlight);">
+      <div class="transform-label" style="color: var(--green-xdark);">Resultado concreto</div>
+      <p style="font-size: 13px; color: var(--green-xdark); line-height: 1.6;">Publica con cadencia fija sin pensar cada semana qué grabar. Sus redes reflejan su expertise real. <strong>Empieza a recibir leads constantes sin depender de publicidad de pago.</strong></p>
+    </div>
+  </div>
+
+  <!-- Caso de éxito -->
+  <div class="accordion" data-action="accordion">
+    <div class="accordion-header">
+      <span class="accordion-title">Caso de éxito completo</span>
+      <div class="accordion-icon"><svg viewBox="0 0 12 12"><polyline points="2,4 6,8 10,4"/></svg></div>
+    </div>
+    <div class="accordion-body"><div class="accordion-body-inner">
+      <div class="moodboard-placeholder" style="aspect-ratio: auto; padding: 24px;">Pendiente — no tenemos aún un cliente real de este perfil. En cuanto cerremos el primero, esta sección se documenta con datos reales, no antes.</div>
+    </div></div>
+  </div>
+
+  <div class="spacer-sm"></div>
+
+  <!-- Cómo quieren que les describan -->
+  <div class="opportunity-card" style="margin-bottom: 8px;">
+    <div class="card-label" style="margin-bottom: 10px;">Cómo queremos que nos describan</div>
+    <p style="font-size: 15px; color: var(--charcoal); font-style: italic; font-weight: 500; line-height: 1.65;">"Contraté a Draft y por fin mis redes reflejan lo que sé hacer, sin tener que convertirme en creadora de contenido a tiempo completo."</p>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 04 · DIFERENCIAL Y MERCADO -->
+  <div class="section-title">04 · Diferencial y Mercado</div>
+
+  <div class="grid-2" style="margin-bottom: 16px;">
+    <div>
+      <div class="block-title">Competidores directos</div>
+      <div class="block-desc">Con quién nos comparan</div>
+      <div class="market-row">
+        <div class="market-item">
+          <div class="market-icon comp-icon">🏢</div>
+          <div><div class="market-text-title">Agencias con más trayectoria (Tumadreanna, Red Room)</div><div class="market-text-desc">Años de autoridad y recursos que hoy no tenemos. Compiten en otra liga, no en nuestro punto de partida.</div></div>
+        </div>
+        <div class="market-item">
+          <div class="market-icon comp-icon">👤</div>
+          <div><div class="market-text-title">Creadoras que enseñan a otras creadoras (María Durán)</div><div class="market-text-desc">Nicho de "aprende tú misma a crecer". Audiencia distinta: quiere hacerlo ella, no delegarlo.</div></div>
+        </div>
+        <div class="market-item">
+          <div class="market-icon comp-icon">🎬</div>
+          <div><div class="market-text-title">Freelancers sueltos de edición o gestión</div><div class="market-text-desc">Sin la parte de estrategia estructurada que ofrece Draft.</div></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="block-title">El hueco en el mercado</div>
+      <div class="block-desc">La oportunidad de posicionamiento</div>
+      <div class="opportunity-card">
+        <p>El espacio entre <strong>"aprende tú misma a hacer contenido"</strong> (cursos, tutoriales) y <strong>"contrata un equipo interno completo"</strong> (caro, innecesario para un negocio unipersonal).</p>
+        <p>Draft ocupa el lugar de <strong>acompañamiento experto</strong> sin ceder el control de la imagen personal del formador.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ángulo diferenciador -->
+  <div class="card" style="border-left: 3px solid var(--green); margin-bottom: 8px;">
+    <div class="card-label">Ángulo diferenciador · La creencia con la que no estamos de acuerdo</div>
+    <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.65; margin-top: 8px;">La creencia del sector es que necesitas producción de alto nivel o que alguien "lleve" tus redes por ti. Draft no está de acuerdo: <strong>lo que vende un formador es su criterio y su cara, no un vídeo perfecto.</strong> Draft da la estrategia y el guion; el formador sigue siendo la voz auténtica, sin delegar su imagen a nadie externo que hable por ella.</p>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 05 · PILARES DE CONTENIDO -->
+  <div class="section-title">05 · Pilares de Contenido</div>
+
+  <div class="grid-3" style="margin-bottom: 8px;">
+    <div class="pillar-card" style="border-top: 3px solid var(--green);">
+      <div class="pillar-name"><span class="pillar-dot" style="background: var(--green);"></span>Autoridad de formador</div>
+      <div class="pillar-formats">
+        <span class="tag tag-green">Tips para formadores/mentores</span>
+        <span class="tag tag-green">Casos de formadores que lo hacen bien</span>
+        <span class="tag tag-green">Mitos del sector desmontados</span>
+      </div>
+    </div>
+    <div class="pillar-card" style="border-top: 3px solid var(--accent-warm);">
+      <div class="pillar-name"><span class="pillar-dot" style="background: var(--accent-warm);"></span>Estrategia sobre crecimiento</div>
+      <div class="pillar-formats">
+        <span class="tag tag-warm">Por qué la estrategia pesa más que los seguidores</span>
+        <span class="tag tag-warm">Actualidad conectada a formadores</span>
+        <span class="tag tag-warm">Análisis de estrategia de venta (no trucos de algoritmo)</span>
+      </div>
+    </div>
+    <div class="pillar-card" style="border-top: 3px solid var(--accent-blue);">
+      <div class="pillar-name"><span class="pillar-dot" style="background: var(--accent-blue);"></span>El dolor del formador</div>
+      <div class="pillar-formats">
+        <span class="tag tag-blue">Sketches reconocibles</span>
+        <span class="tag tag-blue">FAQ del servicio</span>
+        <span class="tag tag-blue">Miedos nombrados directamente</span>
+      </div>
+    </div>
+    <div class="pillar-card" style="border-top: 3px solid var(--accent-rust);">
+      <div class="pillar-name"><span class="pillar-dot" style="background: var(--accent-rust);"></span>Draft</div>
+      <div class="pillar-formats">
+        <span class="tag tag-rust">Vídeos improvisados</span>
+        <span class="tag tag-rust">Hitos personales/profesionales</span>
+        <span class="tag tag-rust">Nuestra vida</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="font-size: 13px; color: var(--muted); line-height: 1.65;">
+    Los pilares pueden llevarse a distintas fases del embudo. No hay contenido pensado solo para despertar, educar o convertir. <strong>El ángulo que se le dé al vídeo es lo que define en qué nivel cae.</strong> Tono siempre cercano y anti-gurú, evitando la autoridad impostada.
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECCIÓN B: VISUALES -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="section" id="section-visuales">
+
+  <!-- MOODBOARD REFERENTES -->
+  <div class="section-title" style="margin-top: 32px;">00 · Moodboard Referentes</div>
+  <div class="block-desc" style="margin-bottom: 20px;">Estética visual de referencia para el territorio de contenido de Draft. Pendiente de completar con David.</div>
+
+  <div class="moodboard-group-label">Referentes (por definir)</div>
+  <div class="moodboard-grid" style="margin-bottom: 24px;">
+    <div class="moodboard-placeholder">Próximamente</div>
+    <div class="moodboard-placeholder">Próximamente</div>
+    <div class="moodboard-placeholder">Próximamente</div>
+  </div>
+
+  <div class="card" style="margin-bottom: 8px;">
+    <div class="card-label">Objetivo "Ojalá lo hiciera yo"</div>
+    <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.65; margin-top: 6px;">Pendiente de definir con más información de referencia visual.</p>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 02 · ESTÉTICA DOMINANTE -->
+  <div class="section-title">02 · Estética Dominante del Sector</div>
+
+  <div class="grid-2" style="margin-bottom: 16px;">
+    <div>
+      <div class="block-title">Análisis del sector</div>
+      <div class="block-desc">Qué hacen los demás y cómo nos posicionamos</div>
+      <div class="card" style="margin-bottom: 12px;">
+        <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.7;"><strong>Tumadreanna</strong> apuesta por casos virales en sectores inesperados y una discreción de marca sostenida durante años, dejando que los resultados hablen antes que la estética. Autoridad ganada con tiempo, no con producción.</p>
+      </div>
+      <div class="card" style="margin-bottom: 12px;">
+        <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.7;"><strong>Agencias tipo Red Room</strong> usan un lenguaje de "sistema de ventas": vídeo vertical de alta retención, tono directo y casi agresivo de conversión, cero cercanía humana en el copy.</p>
+      </div>
+      <div class="card">
+        <p style="font-size: 14px; color: var(--charcoal-mid); line-height: 1.7;"><strong>María Durán</strong> tiene estética de creadora individual, cámara en mano, tono "aprende conmigo" — auténtica, pero dirigida a quien quiere crecer su propia cuenta, no a quien quiere delegarlo.</p>
+      </div>
+    </div>
+    <div>
+      <div class="block-title">Oportunidad visual detectada</div>
+      <div class="block-desc">El hueco que nadie está ocupando</div>
+      <div class="opportunity-card">
+        <p>Mientras las agencias grandes venden <strong>resultados espectaculares y autoridad casi agresiva</strong>, y las creadoras individuales venden <strong>"aprende tú misma"</strong>, nadie está ocupando el espacio de mostrar <strong>cómo se piensa una estrategia</strong>, de forma cercana y sin prometer magia.</p>
+        <p>Ese es el hueco de Draft — coherente con el propio nombre: <strong>borrador, proceso visible, no producto acabado y perfecto.</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Do/Don't -->
+  <div class="section-title">Qué haríamos / Qué nunca haríamos</div>
+
+  <div class="do-dont" style="margin-bottom: 8px;">
+    <div class="do-box">
+      <div class="do-label do">✓ Haríamos</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="angle-item">Mostrar la cara de David y Clau constantemente, sin esconderse detrás de plantillas o gráficos genéricos.</div>
+        <div class="angle-item">Compartir el proceso de pensar una estrategia, aunque no sea "bonito" — el borrador antes que el resultado pulido.</div>
+        <div class="angle-item">Hablar directo al dolor del formador (pereza de grabarse, miedo a perder autenticidad) con humor y cercanía, nunca desde el gurú.</div>
+        <div class="angle-item">Ser transparentes sobre que estamos empezando, sin fingir un volumen de clientes que no tenemos todavía.</div>
+        <div class="angle-item">Usar un tono anti-perfección coherente con el propio nombre de Draft.</div>
+      </div>
+    </div>
+    <div class="do-box">
+      <div class="do-label dont">✕ Nunca haríamos</div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="angle-item">Prometer resultados espectaculares o "viralidad garantizada" tipo Red Room — no tenemos los años ni el respaldo para sostenerlo.</div>
+        <div class="angle-item">Fingir escasez o exclusividad que no es real hoy (no tenemos overflow de clientes).</div>
+        <div class="angle-item">Adoptar el formato "trucos de algoritmo" tipo María Durán — atrae a quien quiere aprenderlo solo, no a quien quiere delegarlo.</div>
+        <div class="angle-item">Mostrar casos de éxito inventados o maquillados antes de tenerlos de verdad.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 03 · FORMATOS -->
+  <div class="section-title">03 · Formatos por Pilar</div>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-label" style="color: var(--green-dark);">Autoridad de formador</div>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="angle-item">Reel explicando un tip concreto de estrategia de contenido para formadores</div>
+        <div class="angle-item">Carrusel analizando qué hace bien un formador real (sin ser cliente)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color: #7A5A38;">Estrategia sobre crecimiento</div>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="angle-item">Reel "por qué X seguidores no te están dando alumnos"</div>
+        <div class="angle-item">Vídeo corto reaccionando a una tendencia de marketing con criterio propio</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color: #3A5F78;">El dolor del formador</div>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="angle-item">Sketch a cámara sobre la pereza de grabarse</div>
+        <div class="angle-item">Carrusel tipo FAQ del servicio</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color: #7A3C22;">Draft</div>
+      <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+        <div class="angle-item">Vídeo improvisado del día a día</div>
+        <div class="angle-item">Story o reel de un hito (primer cliente, primera facturación)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spacer-md"></div>
+
+  <!-- 04 · MATERIAL DEMOSTRABLE -->
+  <div class="section-title">04 · Material Demostrable</div>
+
+  <div class="material-list">
+    <div class="material-item">
+      <div class="material-icon">🎥</div>
+      <div class="material-text"><strong>Grabaciones del proceso de estrategia</strong> — Cómo pensáis una propuesta de contenido, aunque sea con datos anonimizados de clientes actuales.</div>
+    </div>
+    <div class="material-item">
+      <div class="material-icon">💬</div>
+      <div class="material-text"><strong>Feedback real de sesiones</strong> — Fragmentos (con permiso) de sesiones de seguimiento que muestren el acompañamiento real.</div>
+    </div>
+    <div class="material-item">
+      <div class="material-icon">📋</div>
+      <div class="material-text"><strong>Documentos de estrategia como este</strong> — Mostrar el nivel de detalle con el que trabajáis es, en sí mismo, un argumento de autoridad.</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════════════════════════ -->
+<!-- SECCIÓN C: INSIGHTS -->
+<!-- ═══════════════════════════════════════════════════ -->
+<section class="section" id="section-insights">
+
+  <!-- Métricas actuales -->
+  <div class="section-title">Punto de partida · Instagram</div>
+
+  <div class="metric-grid" style="margin-bottom: 24px;">
+    <div class="metric-card">
+      <div class="metric-value placeholder">—</div>
+      <div class="metric-label">Seguidores</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value placeholder">—</div>
+      <div class="metric-label">Publicaciones</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value placeholder">—%</div>
+      <div class="metric-label">Engagement</div>
+    </div>
+  </div>
+
+  <p style="font-size: 13px; color: var(--muted); margin-bottom: 24px; font-style: italic;">Estos datos se actualizarán mes a mes, junto a la tendencia según resultados.</p>
+
+  <!-- Ha funcionado / No ha funcionado -->
+  <div class="section-title">Seguimiento mensual</div>
+
+  <div class="grid-2" style="margin-bottom: 24px;">
+    <div class="card">
+      <div class="card-label" style="color: var(--green-dark); margin-bottom: 12px;">✓ Ha funcionado</div>
+      <div style="background: var(--beige); border-radius: var(--radius-sm); padding: 20px; text-align: center; color: var(--muted-light); font-size: 13px; font-style: italic;">
+        Aquí iremos poniendo los formatos que mejor nos hayan funcionado según insights.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-label" style="color: #7A3C22; margin-bottom: 12px;">✕ No ha funcionado</div>
+      <div style="background: var(--beige); border-radius: var(--radius-sm); padding: 20px; text-align: center; color: var(--muted-light); font-size: 13px; font-style: italic;">
+        Aquí iremos poniendo los formatos que peor nos hayan funcionado según insights.
+      </div>
+    </div>
+  </div>
+
+  <!-- Log de contenido -->
+  <div class="section-title">Registro de Contenido</div>
+
+  <div class="card" style="padding: 0; overflow: hidden; margin-bottom: 24px;">
+    <table class="log-table">
+      <thead>
+        <tr>
+          <th>Mes</th>
+          <th>Pieza</th>
+          <th>Pilar</th>
+          <th>Nivel</th>
+          <th>Resultado</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td colspan="5" style="text-align: center; color: var(--muted-light); font-style: italic; padding: 24px;">Los datos de publicaciones y métricas irán aquí mes a mes.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</section>
+
+<!-- FOOTER -->
+<footer class="page-footer">
+  <p>Elaborado por <strong>Draft</strong> · Estrategia de contenido propio</p>
+</footer>
+
+<script>
+  const zones = ['estrategia', 'visuales', 'insights'];
+
+  function initToggle() {
+    const track = document.getElementById('toggleTrack');
+    const btns = document.querySelectorAll('.toggle-btn');
+    const pad = 4;
+    track.style.width = btns[0].offsetWidth + 'px';
+    track.style.left = pad + 'px';
+  }
+
+  function switchZone(zone) {
+    const btns = document.querySelectorAll('.toggle-btn');
+    const track = document.getElementById('toggleTrack');
+    const pad = 4;
+
+    zones.forEach((z, i) => {
+      const btn = btns[i];
+      const section = document.getElementById('section-' + z);
+      if (z === zone) {
+        btn.classList.add('active');
+        section.classList.add('active');
+        let left = pad;
+        for (let j = 0; j < i; j++) left += btns[j].offsetWidth;
+        track.style.left = left + 'px';
+        track.style.width = btn.offsetWidth + 'px';
+      } else {
+        btn.classList.remove('active');
+        section.classList.remove('active');
+      }
+    });
+  }
+
+  function toggleAccordion(el) {
+    el.classList.toggle('open');
+  }
+
+  function toggleAwareness(el) {
+    el.classList.toggle('open');
+  }
+
+  function attachEvents() {
+    document.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        switchZone(this.dataset.zone);
+      });
+    });
+
+    document.addEventListener('click', function(e) {
+      const accordion = e.target.closest('[data-action="accordion"]');
+      if (accordion) {
+        e.preventDefault();
+        toggleAccordion(accordion);
+        return;
+      }
+      const awareness = e.target.closest('[data-action="awareness"]');
+      if (awareness) {
+        e.preventDefault();
+        toggleAwareness(awareness);
+        return;
+      }
+    });
+  }
+
+  window.addEventListener('load', function() {
+    initToggle();
+    attachEvents();
+  });
+  window.addEventListener('resize', initToggle);
+</script>
+</body>
+</html>
